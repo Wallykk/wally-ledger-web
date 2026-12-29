@@ -1,13 +1,10 @@
 <!doctype html>
 <html lang="ko">
 <head>
-<link rel="manifest" href="manifest.json">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#111217">
-<title>Wally_ledger v2</title>
+<title>Wally_ledger v2 Web</title>
 <style>
 :root{
   --bg:#111217;
@@ -26,12 +23,43 @@
   --radius:22px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;font-size:15px}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;
+  font-size:15px;
+  overflow-x:hidden;
+}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer;border:0;color:inherit}
 
-.app{max-width:520px;margin:auto;min-height:100dvh;padding-bottom:calc(112px + env(safe-area-inset-bottom));background:var(--bg);position:relative}
-header{height:76px;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:rgba(17,18,23,.92);backdrop-filter:blur(16px);z-index:5}
+/* Base App Shell (Mobile First) */
+.app{
+  max-width:520px;
+  margin:auto;
+  min-height:100dvh;
+  padding-bottom:calc(112px + env(safe-area-inset-bottom));
+  background:var(--bg);
+  position:relative;
+}
+
+/* Desktop/Tablet Sidebar (hidden on mobile) */
+.sidebar{display:none}
+
+/* Mobile Header */
+header{
+  height:76px;
+  padding:18px 22px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  position:sticky;
+  top:0;
+  background:rgba(17,18,23,.92);
+  backdrop-filter:blur(16px);
+  z-index:5;
+}
 .brand{font-size:24px;font-weight:800;letter-spacing:-0.8px}
 .head-actions{display:flex;gap:10px;align-items:center}
 
@@ -73,7 +101,13 @@ main{padding:6px 18px 24px}
 .monthbar button:active{transform:scale(.93);color:var(--text)}
 .monthbar button svg{width:18px;height:18px}
 
-.summary{background:linear-gradient(135deg,#1d2233,#181b28);border-radius:var(--radius);padding:18px;margin-bottom:16px;border:1px solid #292e42}
+.summary{
+  background:linear-gradient(135deg,#1d2233,#181b28);
+  border-radius:var(--radius);
+  padding:18px;
+  margin-bottom:16px;
+  border:1px solid #292e42;
+}
 .summary-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px}
 .total{font-size:30px;font-weight:800;letter-spacing:-1px;margin:6px 0 14px}
 .summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -120,6 +154,7 @@ main{padding:6px 18px 24px}
   appearance:none;-webkit-appearance:none;display:flex;flex-direction:column;
   align-items:center;gap:4px;transition:background .15s ease,outline-color .15s ease;
 }
+.day:hover{background:rgba(255,255,255,.03)}
 .day .daynum{font-size:14px;line-height:20px}
 .day .day-income,.day .day-expense{
   display:block;width:100%;font-size:9px;line-height:12px;
@@ -138,6 +173,7 @@ main{padding:6px 18px 24px}
   padding:13px;border-radius:18px;margin-bottom:9px;width:100%;text-align:left;
   border:1px solid rgba(255,255,255,.04);transition:background .15s ease,transform .12s ease;
 }
+.transaction:hover{background:#212433}
 .transaction:active{background:var(--panel2);transform:scale(.99)}
 .tx-icon{
   width:42px;height:42px;border-radius:50%;
@@ -155,6 +191,7 @@ main{padding:6px 18px 24px}
 .amount.plus{color:var(--green)}
 .amount.minus{color:var(--text)}
 
+/* Bottom Nav (Mobile) */
 .bottomnav{
   position:fixed;bottom:0;left:50%;transform:translateX(-50%);
   width:min(520px,100%);display:grid;grid-template-columns:repeat(5,1fr);
@@ -203,12 +240,12 @@ main{padding:6px 18px 24px}
 .card{background:var(--panel);border-radius:var(--radius);padding:17px;margin-bottom:13px;border:1px solid rgba(255,255,255,.04)}
 .card h3{margin:0 0 13px;font-size:16px}
 .tabs{display:flex;gap:7px;background:var(--panel);padding:5px;border-radius:14px;margin:12px 0 16px}
-.tabs button{flex:1;padding:9px 5px;background:transparent;border-radius:10px;color:var(--muted);font-size:13px}
+.tabs button{flex:1;padding:9px 5px;background:transparent;border-radius:10px;color:var(--muted);font-size:13px;transition:all .15s ease}
 .tabs button.active{background:var(--accent);color:#fff;font-weight:600}
 
 .bar-chart{height:170px;display:flex;align-items:end;justify-content:space-around;gap:8px;padding:12px 3px 0;border-bottom:1px solid var(--line)}
 .bar-col{height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:7px;flex:1}
-.bar{width:min(24px,70%);background:linear-gradient(#8ab4f8,#4285f4);border-radius:8px 8px 3px 3px;min-height:3px}
+.bar{width:min(24px,70%);background:linear-gradient(#8ab4f8,#4285f4);border-radius:8px 8px 3px 3px;min-height:3px;transition:height .25s ease}
 .bar-col small{font-size:10px;color:var(--muted)}
 
 .donut-wrap{display:flex;align-items:center;gap:20px}
@@ -231,12 +268,14 @@ main{padding:6px 18px 24px}
 .field:focus{border-color:var(--accent2)}
 textarea.field{min-height:110px;resize:vertical}
 .primary{background:var(--accent);color:#fff;padding:13px 18px;border-radius:14px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background .15s ease}
-.primary:active{background:var(--accent-hover)}
+.primary:hover{background:var(--accent-hover)}
+.primary:active{filter:brightness(.96)}
 .secondary{
   background:var(--panel2);padding:9px 14px;border-radius:999px;color:var(--text);
   font-size:13px;display:inline-flex;align-items:center;gap:6px;
-  border:1px solid rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.07);transition:background .15s ease;
 }
+.secondary:hover{background:#2c3042}
 .secondary svg{width:15px;height:15px}
 .danger-btn{background:rgba(240,113,123,.14);color:var(--red);border:1px solid rgba(240,113,123,.3);padding:13px 18px;border-radius:14px;font-weight:700}
 
@@ -245,6 +284,7 @@ textarea.field{min-height:110px;resize:vertical}
   width:100%;text-align:left;border:1px solid rgba(255,255,255,.04);display:block;
   transition:background .15s ease;
 }
+.memo:hover{background:#212433}
 .memo:active{background:var(--panel2)}
 .memo small{color:var(--muted);font-size:12px}
 .memo p{margin:8px 0 0;white-space:pre-wrap;line-height:1.5;font-size:14px}
@@ -262,6 +302,7 @@ textarea.field{min-height:110px;resize:vertical}
   width:34px;height:34px;border-radius:50%;background:var(--panel2);
   color:var(--muted);display:grid;place-items:center;
 }
+.close:hover{color:var(--text)}
 .close svg{width:18px;height:18px}
 .type-switch{display:flex;background:#171925;border-radius:14px;padding:4px;margin-bottom:13px}
 .type-switch button{flex:1;background:transparent;color:var(--muted);padding:9px;border-radius:11px;font-weight:600}
@@ -308,7 +349,6 @@ textarea.field{min-height:110px;resize:vertical}
   color:#fff;
 }
 
-/* Dotted '+ 추가' button */
 .cat.add-cat-btn .cat-circle{
   background:rgba(255,255,255,.02);
   border:1.5px dashed rgba(138,180,248,.48);
@@ -322,7 +362,6 @@ textarea.field{min-height:110px;resize:vertical}
 }
 .cat.add-cat-btn{color:var(--accent2)}
 
-/* Delete badge when managing custom categories */
 .cat-del-badge{
   position:absolute;top:-3px;right:-3px;
   width:18px;height:18px;border-radius:50%;
@@ -331,7 +370,6 @@ textarea.field{min-height:110px;resize:vertical}
 }
 .cat-del-badge svg{width:10px;height:10px;stroke-width:2.6}
 
-/* Inline Add Category Panel inside sheet */
 .add-cat-panel{
   background:#171925;
   border:1px solid rgba(138,180,248,.24);
@@ -351,9 +389,7 @@ textarea.field{min-height:110px;resize:vertical}
 .add-cat-input-row{display:flex;gap:8px;align-items:center;margin-bottom:12px}
 .add-cat-input-row .field{margin:0;flex:1;padding:10px 12px;font-size:14px}
 .icon-picker-label{font-size:11px;color:var(--muted);margin-bottom:7px;display:block}
-.icon-picker{
-  display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:12px;
-}
+.icon-picker{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:12px}
 .icon-opt{
   aspect-ratio:1/1;border-radius:50%;
   background:var(--panel2);border:1px solid rgba(255,255,255,.07);
@@ -380,7 +416,9 @@ textarea.field{min-height:110px;resize:vertical}
 .menu-list button{
   display:flex;align-items:center;gap:12px;width:100%;text-align:left;
   background:transparent;padding:15px 4px;border-bottom:1px solid var(--line);font-size:15px;
+  transition:background .15s ease;
 }
+.menu-list button:hover{background:rgba(255,255,255,.03)}
 .menu-list button:last-child{border:0}
 .menu-circle{
   width:36px;height:36px;border-radius:50%;background:var(--panel2);
@@ -399,17 +437,168 @@ textarea.field{min-height:110px;resize:vertical}
 }
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
+/* Centered modal dialog on tablet/desktop (>=600px) */
 @media(min-width:600px){
-  body{padding:20px 0}
-  .app{border:1px solid #292c3b;border-radius:28px;overflow:hidden;min-height:calc(100dvh - 40px)}
-  header{position:relative}
-  .bottomnav{bottom:20px;border-radius:0 0 28px 28px}
-  .fab{right:calc((100vw - 480px)/2 + 20px)}
+  .overlay{align-items:center;padding:20px}
+  .sheet{
+    border-radius:26px;
+    border:1px solid rgba(255,255,255,.08);
+    padding:24px;
+    box-shadow:0 24px 60px rgba(0,0,0,.55);
+  }
+}
+
+/* Tablet/Desktop Dashboard Layout (>=900px: iPad, MacBook, Windows laptop) */
+@media(min-width:900px){
+  .app{
+    max-width:none;
+    width:100%;
+    padding-bottom:0;
+    padding-left:248px;
+    min-height:100dvh;
+  }
+  header,.bottomnav,.fab{display:none !important}
+
+  .sidebar{
+    display:flex;
+    flex-direction:column;
+    position:fixed;
+    left:0;top:0;bottom:0;
+    width:248px;
+    background:#161822;
+    border-right:1px solid var(--line);
+    padding:24px 16px;
+    z-index:10;
+  }
+  .sidebar-brand{
+    font-size:22px;
+    font-weight:800;
+    letter-spacing:-0.8px;
+    padding:4px 10px 20px;
+  }
+  .sidebar-add-btn{
+    width:100%;
+    padding:12px 16px;
+    border-radius:14px;
+    background:linear-gradient(135deg,#4285f4,#669df6);
+    color:#fff;
+    font-weight:700;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    margin-bottom:20px;
+    box-shadow:0 6px 18px rgba(66,133,244,0.3);
+    transition:transform .12s ease,filter .15s ease;
+  }
+  .sidebar-add-btn:hover{filter:brightness(1.06)}
+  .sidebar-add-btn:active{transform:scale(.98)}
+  .sidebar-add-btn svg{width:18px;height:18px;stroke-width:2.2}
+
+  .side-nav{display:flex;flex-direction:column;gap:4px;flex:1}
+  .side-item{
+    width:100%;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:11px 14px;
+    border-radius:13px;
+    background:transparent;
+    color:var(--muted);
+    font-size:15px;
+    font-weight:500;
+    text-align:left;
+    transition:all .15s ease;
+  }
+  .side-item svg{width:19px;height:19px}
+  .side-item:hover{background:rgba(255,255,255,.04);color:var(--text)}
+  .side-item.active{
+    background:var(--accent-soft);
+    color:var(--accent2);
+    font-weight:700;
+  }
+
+  .sidebar-footer{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+    padding-top:14px;
+    border-top:1px solid var(--line);
+  }
+
+  main{
+    max-width:1120px;
+    margin:0 auto;
+    padding:32px 36px 48px;
+  }
+
+  /* Home 2-column grid */
+  .home-grid{
+    display:grid;
+    grid-template-columns:minmax(0,1.25fr) minmax(300px,0.9fr);
+    gap:24px;
+    align-items:start;
+  }
+  .home-left .spending-summary{
+    background:linear-gradient(135deg,#1d2233,#181b28);
+    border:1px solid #292e42;
+    border-radius:var(--radius);
+    padding:22px;
+    margin:0 0 20px;
+  }
+  .home-left .calendar-wrap{
+    background:var(--panel);
+    border:1px solid rgba(255,255,255,.04);
+    border-radius:var(--radius);
+    padding:18px;
+  }
+  .home-left .calendar-heading{margin:0 0 12px}
+  .home-right .section-title{margin:0 0 14px}
+  .home-right .daylist{margin-top:0}
+
+  /* Stats 2-column grid */
+  .stats-grid{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:18px;
+  }
+  .stats-grid .summary{grid-column:1 / -1;margin-bottom:0}
+  .stats-grid .card{margin-bottom:0}
+
+  /* Memo 2-column grid */
+  #memoList{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:14px;
+  }
+  #memoList .memo{margin-bottom:0}
+
+  /* Toast positioned right of sidebar */
+  .toast{bottom:28px;left:calc(248px + (100vw - 248px)/2)}
 }
 </style>
 </head>
 <body>
 <div class="app">
+
+<!-- Desktop / Tablet Fixed Left Sidebar -->
+<aside class="sidebar" aria-label="주 내비게이션">
+  <div class="sidebar-brand">Wally_ledger <span style="color:var(--accent2)">v2</span></div>
+  <button class="sidebar-add-btn" onclick="openSheet('transaction')" id="sideAddBtn"></button>
+  <nav class="side-nav" id="sideNav">
+    <button class="side-item active" data-view="home" onclick="setView('home')"><span id="snav-home"></span>홈</button>
+    <button class="side-item" data-view="assets" onclick="setView('assets')"><span id="snav-assets"></span>자산</button>
+    <button class="side-item" data-view="memo" onclick="setView('memo')"><span id="snav-memo"></span>메모</button>
+    <button class="side-item" data-view="entries" onclick="setView('entries')"><span id="snav-entries"></span>내역</button>
+    <button class="side-item" data-view="stats" onclick="setView('stats')"><span id="snav-stats"></span>통계</button>
+  </nav>
+  <div class="sidebar-footer">
+    <button class="side-item" onclick="openSheet('search')"><span id="sideSearchIcon"></span>검색</button>
+    <button class="side-item" onclick="openSheet('settings')"><span id="sideSettingsIcon"></span>설정 및 백업</button>
+  </div>
+</aside>
+
+<!-- Mobile Sticky Header -->
 <header>
   <div class="brand">Wally_ledger <span style="color:var(--accent2)">v2</span></div>
   <div class="head-actions">
@@ -419,45 +608,58 @@ textarea.field{min-height:110px;resize:vertical}
 </header>
 
 <main>
+  <!-- HOME VIEW -->
   <section id="home" class="view active">
     <div class="monthbar">
       <button onclick="changeMonth(-1)" aria-label="이전 달" id="prevMonthBtn"></button>
       <strong id="monthLabel"></strong>
       <button onclick="changeMonth(1)" aria-label="다음 달" id="nextMonthBtn"></button>
     </div>
-    <div class="spending-summary">
-      <div class="spending-total-row">
-        <div>
-          <div class="summary-caption">이번 달 지출</div>
-          <div class="spending-total" id="totalExpense">₩ 0</div>
-          <div class="month-compare" id="monthCompare">지난달과 비교하고 있어요</div>
+
+    <div class="home-grid">
+      <div class="home-left">
+        <div class="spending-summary">
+          <div class="spending-total-row">
+            <div>
+              <div class="summary-caption">이번 달 지출</div>
+              <div class="spending-total" id="totalExpense">₩ 0</div>
+              <div class="month-compare" id="monthCompare">지난달과 비교하고 있어요</div>
+            </div>
+          </div>
+          <div class="spend-bar" id="spendBar"><span class="empty-bar"></span></div>
+          <div class="spend-legend" id="spendLegend"><span class="muted">지출 내역이 쌓이면 카테고리별 비중이 표시됩니다.</span></div>
+          <div class="summary-foot">
+            <span>수입 <b class="income" id="totalIncome">₩ 0</b></span>
+            <span>잔액 <b id="balance">₩ 0</b></span>
+          </div>
+        </div>
+
+        <div class="calendar-wrap">
+          <div class="calendar-heading">
+            <div>
+              <h2>월간 캘린더</h2>
+              <span class="muted" id="selectedLabel"></span>
+            </div>
+            <button class="collapse-btn" id="calendarToggle" onclick="toggleCalendar()" aria-label="캘린더 펼치기"></button>
+          </div>
+          <div class="calendar" id="calendar">
+            <div class="week"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+            <div class="days" id="calendarDays"></div>
+          </div>
         </div>
       </div>
-      <div class="spend-bar" id="spendBar"><span class="empty-bar"></span></div>
-      <div class="spend-legend" id="spendLegend"><span class="muted">지출 내역이 쌓이면 카테고리별 비중이 표시됩니다.</span></div>
-      <div class="summary-foot">
-        <span>수입 <b class="income" id="totalIncome">₩ 0</b></span>
-        <span>잔액 <b id="balance">₩ 0</b></span>
+
+      <div class="home-right">
+        <div class="section-title">
+          <h2 id="dayHeading">거래 내역</h2>
+          <button class="secondary" onclick="setView('entries')">전체 보기 →</button>
+        </div>
+        <div class="daylist" id="homeTransactions"></div>
       </div>
     </div>
-    <div class="calendar-heading">
-      <div>
-        <h2>월간 캘린더</h2>
-        <span class="muted" id="selectedLabel"></span>
-      </div>
-      <button class="collapse-btn" id="calendarToggle" onclick="toggleCalendar()" aria-label="캘린더 펼치기"></button>
-    </div>
-    <div class="calendar" id="calendar">
-      <div class="week"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
-      <div class="days" id="calendarDays"></div>
-    </div>
-    <div class="section-title">
-      <h2 id="dayHeading">거래 내역</h2>
-      <button class="secondary" onclick="setView('entries')">전체 보기 →</button>
-    </div>
-    <div class="daylist" id="homeTransactions"></div>
   </section>
 
+  <!-- ENTRIES VIEW -->
   <section id="entries" class="view">
     <div class="section-title">
       <h2>지출 내역</h2>
@@ -472,34 +674,38 @@ textarea.field{min-height:110px;resize:vertical}
     <div id="allTransactions"></div>
   </section>
 
+  <!-- STATS VIEW -->
   <section id="stats" class="view">
     <div class="section-title"><h2>소비 통계</h2></div>
     <div class="tabs">
       <button class="active" onclick="setStats('month',this)">월간</button>
       <button onclick="setStats('year',this)">연간</button>
     </div>
-    <div class="summary">
-      <div class="summary-top"><span id="statsPeriod"></span></div>
-      <div class="total" id="statsTotal">₩ 0</div>
-      <div class="summary-grid">
-        <div class="metric"><small>수입</small><b class="income" id="statsIncome">₩ 0</b></div>
-        <div class="metric"><small>지출</small><b id="statsExpense">₩ 0</b></div>
-        <div class="metric"><small>순수지</small><b id="statsNet">₩ 0</b></div>
+    <div class="stats-grid">
+      <div class="summary">
+        <div class="summary-top"><span id="statsPeriod"></span></div>
+        <div class="total" id="statsTotal">₩ 0</div>
+        <div class="summary-grid">
+          <div class="metric"><small>수입</small><b class="income" id="statsIncome">₩ 0</b></div>
+          <div class="metric"><small>지출</small><b id="statsExpense">₩ 0</b></div>
+          <div class="metric"><small>순수지</small><b id="statsNet">₩ 0</b></div>
+        </div>
       </div>
-    </div>
-    <div class="card">
-      <h3>지출 추이</h3>
-      <div class="bar-chart" id="statsBars"></div>
-    </div>
-    <div class="card">
-      <h3>카테고리별 지출</h3>
-      <div class="donut-wrap">
-        <div class="donut" id="statsDonut"></div>
-        <div class="legend" id="statsLegend"></div>
+      <div class="card">
+        <h3>지출 추이</h3>
+        <div class="bar-chart" id="statsBars"></div>
+      </div>
+      <div class="card">
+        <h3>카테고리별 지출</h3>
+        <div class="donut-wrap">
+          <div class="donut" id="statsDonut"></div>
+          <div class="legend" id="statsLegend"></div>
+        </div>
       </div>
     </div>
   </section>
 
+  <!-- MEMO VIEW -->
   <section id="memo" class="view">
     <div class="section-title">
       <h2>메모</h2>
@@ -509,6 +715,7 @@ textarea.field{min-height:110px;resize:vertical}
     <div id="memoList"></div>
   </section>
 
+  <!-- ASSETS VIEW -->
   <section id="assets" class="view">
     <div class="section-title"><h2>자산 관리</h2></div>
     <div class="summary">
@@ -523,14 +730,14 @@ textarea.field{min-height:110px;resize:vertical}
   </section>
 </main>
 
+<!-- Mobile FAB & Bottom Navigation -->
 <button class="fab" onclick="openSheet('transaction')" aria-label="거래 추가" id="fabBtn"></button>
-
 <nav class="bottomnav" id="bottomNav">
-  <button class="navitem active" data-view="home" onclick="setView('home',this)"><span class="nav-circle" id="nav-home"></span>홈</button>
-  <button class="navitem" data-view="assets" onclick="setView('assets',this)"><span class="nav-circle" id="nav-assets"></span>자산</button>
-  <button class="navitem" data-view="memo" onclick="setView('memo',this)"><span class="nav-circle" id="nav-memo"></span>메모</button>
-  <button class="navitem" data-view="entries" onclick="setView('entries',this)"><span class="nav-circle" id="nav-entries"></span>내역</button>
-  <button class="navitem" data-view="stats" onclick="setView('stats',this)"><span class="nav-circle" id="nav-stats"></span>통계</button>
+  <button class="navitem active" data-view="home" onclick="setView('home')"><span class="nav-circle" id="nav-home"></span>홈</button>
+  <button class="navitem" data-view="assets" onclick="setView('assets')"><span class="nav-circle" id="nav-assets"></span>자산</button>
+  <button class="navitem" data-view="memo" onclick="setView('memo')"><span class="nav-circle" id="nav-memo"></span>메모</button>
+  <button class="navitem" data-view="entries" onclick="setView('entries')"><span class="nav-circle" id="nav-entries"></span>내역</button>
+  <button class="navitem" data-view="stats" onclick="setView('stats')"><span class="nav-circle" id="nav-stats"></span>통계</button>
 </nav>
 </div>
 
@@ -597,7 +804,7 @@ const ICONS = {
 };
 const svgIcon = (name, cls='') => `<svg class="ic ${cls}" viewBox="0 0 24 24">${ICONS[name]||ICONS.etc}</svg>`;
 
-// Default categories (cannot be deleted)
+// Default categories
 const EXPENSE_CATS = [
   { name:'식비', icon:'food' },
   { name:'주거', icon:'home' },
@@ -618,7 +825,6 @@ const INCOME_CATS = [
   { name:'기타', icon:'etc' }
 ];
 
-// Selectable icons for custom categories
 const CUSTOM_ICON_CHOICES = [
   { key:'coffee', label:'커피/카페' },
   { key:'gift', label:'선물/경조사' },
@@ -634,7 +840,6 @@ const CUSTOM_ICON_CHOICES = [
   { key:'phone', label:'통신' }
 ];
 
-// Custom categories storage (persisted in localStorage & JSON backup)
 const CUSTOM_CATS_KEY = 'wally-ledger-v2-custom-cats';
 let customCats = { expense: [], income: [] };
 
@@ -654,9 +859,7 @@ function loadCustomCats() {
 }
 
 function saveCustomCats() {
-  try {
-    localStorage.setItem(CUSTOM_CATS_KEY, JSON.stringify(customCats));
-  } catch {}
+  try { localStorage.setItem(CUSTOM_CATS_KEY, JSON.stringify(customCats)); } catch {}
 }
 
 function getCatsForType(type) {
@@ -666,12 +869,7 @@ function getCatsForType(type) {
 }
 
 function catIconName(name) {
-  const all = [
-    ...EXPENSE_CATS,
-    ...INCOME_CATS,
-    ...customCats.expense,
-    ...customCats.income
-  ];
+  const all = [...EXPENSE_CATS, ...INCOME_CATS, ...customCats.expense, ...customCats.income];
   return (all.find(c => c.name === name) || { icon:'etc' }).icon;
 }
 
@@ -692,7 +890,7 @@ let data = { transactions: [], memos: [] };
 const today = new Date();
 let cursor = new Date(today.getFullYear(), today.getMonth(), 1);
 let selected = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-let calendarExpanded = false;
+let calendarExpanded = window.innerWidth >= 900; // Expanded by default on desktop/tablet
 let entryFilter = 'all';
 let statsMode = 'month';
 let txType = 'expense';
@@ -700,7 +898,6 @@ let category = '식비';
 let editingTxId = null;
 let editingMemoId = null;
 
-// Category sheet UI states
 let showAddCatPanel = false;
 let manageCatMode = false;
 let selectedCustomIcon = 'coffee';
@@ -828,11 +1025,12 @@ async function initStorage() {
 }
 
 function mountStaticIcons() {
+  // Mobile header & nav
   document.getElementById('headSearchIcon').innerHTML = svgIcon('search');
   document.getElementById('headProfileIcon').innerHTML = svgIcon('user');
   document.getElementById('prevMonthBtn').innerHTML = svgIcon('chevLeft');
   document.getElementById('nextMonthBtn').innerHTML = svgIcon('chevRight');
-  document.getElementById('calendarToggle').innerHTML = svgIcon('chevDown');
+  document.getElementById('calendarToggle').innerHTML = svgIcon(calendarExpanded ? 'chevUp' : 'chevDown');
   document.getElementById('fabBtn').innerHTML = svgIcon('plus');
   document.getElementById('addEntryBtn').innerHTML = `${svgIcon('plus')}추가`;
   document.getElementById('addMemoBtn').innerHTML = `${svgIcon('memo')}메모 작성`;
@@ -841,13 +1039,23 @@ function mountStaticIcons() {
   document.getElementById('nav-memo').innerHTML = svgIcon('memo');
   document.getElementById('nav-entries').innerHTML = svgIcon('list');
   document.getElementById('nav-stats').innerHTML = svgIcon('stats');
+
+  // Desktop/Tablet sidebar icons
+  document.getElementById('sideAddBtn').innerHTML = `${svgIcon('plus')}거래 추가`;
+  document.getElementById('snav-home').innerHTML = svgIcon('calendar');
+  document.getElementById('snav-assets').innerHTML = svgIcon('wallet');
+  document.getElementById('snav-memo').innerHTML = svgIcon('memo');
+  document.getElementById('snav-entries').innerHTML = svgIcon('list');
+  document.getElementById('snav-stats').innerHTML = svgIcon('stats');
+  document.getElementById('sideSearchIcon').innerHTML = svgIcon('search');
+  document.getElementById('sideSettingsIcon').innerHTML = svgIcon('user');
 }
 
-function setView(id, btn) {
+function setView(id) {
   document.querySelectorAll('.view').forEach(x => x.classList.toggle('active', x.id === id));
-  document.querySelectorAll('.navitem').forEach(x => x.classList.remove('active'));
-  const target = btn || document.querySelector(`.navitem[data-view="${id}"]`);
-  if (target) target.classList.add('active');
+  document.querySelectorAll('.navitem, .side-item[data-view]').forEach(x => {
+    x.classList.toggle('active', x.dataset.view === id);
+  });
   document.getElementById('fabBtn').style.display = (id === 'home' || id === 'entries') ? 'grid' : 'none';
   renderAll();
 }
@@ -1034,7 +1242,6 @@ function renderStats() {
     .map(x => `<div class="bar-col"><div class="bar" style="height:${Math.max(2, x.v / max * 125)}px"></div><small>${x.label}</small></div>`)
     .join('');
 
-  // Donut chart: top 4 + "그 외" so chart and legend match 1:1
   const by = {};
   list.filter(t => t.type === 'expense').forEach(t => by[t.category] = (by[t.category] || 0) + Number(t.amount));
   const sorted = Object.entries(by).sort((a, b) => b[1] - a[1]);
@@ -1137,6 +1344,7 @@ function openSheet(which, id = null) {
         <button type="button" class="primary" onclick="saveTransaction()">${existing ? '수정 완료' : '저장하기'}</button>
       </div>`;
     renderCats();
+    setTimeout(() => document.getElementById('txAmount')?.focus(), 80);
   } else if (which === 'memo') {
     editingMemoId = id;
     const existing = id !== null ? data.memos.find(m => m.id === id) : null;
@@ -1191,7 +1399,6 @@ function applyQuickSearch() {
   renderEntries();
 }
 
-// --- Custom Category UI & Logic ---
 function renderCats() {
   const container = document.getElementById('categories');
   if (!container) return;
@@ -1245,17 +1452,11 @@ function startCatLongPress() {
 }
 
 function clearCatLongPress() {
-  if (longPressTimer) {
-    clearTimeout(longPressTimer);
-    longPressTimer = null;
-  }
+  if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; }
 }
 
 function onSelectCategory(name, isCustom) {
-  if (manageCatMode && isCustom) {
-    deleteCustomCategory(name);
-    return;
-  }
+  if (manageCatMode && isCustom) { deleteCustomCategory(name); return; }
   category = name;
   renderCats();
 }
@@ -1271,9 +1472,7 @@ function openAddCatPanel() {
   showAddCatPanel = !showAddCatPanel;
   selectedCustomIcon = 'coffee';
   renderCats();
-  if (showAddCatPanel) {
-    setTimeout(() => document.getElementById('newCatName')?.focus(), 60);
-  }
+  if (showAddCatPanel) setTimeout(() => document.getElementById('newCatName')?.focus(), 60);
 }
 
 function closeAddCatPanel() {
@@ -1291,10 +1490,7 @@ function selectCustomIcon(iconKey) {
 function renderAddCatPanel() {
   const wrap = document.getElementById('addCatPanelWrap');
   if (!wrap) return;
-  if (!showAddCatPanel) {
-    wrap.innerHTML = '';
-    return;
-  }
+  if (!showAddCatPanel) { wrap.innerHTML = ''; return; }
   const typeLabel = txType === 'income' ? '수입' : '지출';
   wrap.innerHTML = `<div class="add-cat-panel">
     <div class="add-cat-panel-head">
@@ -1321,18 +1517,10 @@ function renderAddCatPanel() {
 function confirmAddCustomCategory() {
   const input = document.getElementById('newCatName');
   const name = (input?.value || '').trim();
-  if (!name) {
-    showToast('카테고리 이름을 입력해 주세요.');
-    input?.focus();
-    return;
+  if (!name) { showToast('카테고리 이름을 입력해 주세요.'); input?.focus(); return; }
+  if (getCatsForType(txType).some(c => c.name === name)) {
+    showToast('이미 존재하는 카테고리 이름입니다.'); input?.focus(); return;
   }
-  const exists = getCatsForType(txType).some(c => c.name === name);
-  if (exists) {
-    showToast('이미 존재하는 카테고리 이름입니다.');
-    input?.focus();
-    return;
-  }
-
   customCats[txType].push({ name, icon: selectedCustomIcon });
   saveCustomCats();
   category = name;
@@ -1344,12 +1532,8 @@ function confirmAddCustomCategory() {
 function deleteCustomCategory(name) {
   customCats[txType] = customCats[txType].filter(c => c.name !== name);
   saveCustomCats();
-  if (category === name) {
-    category = txType === 'income' ? '급여' : '식비';
-  }
-  if (customCats[txType].length === 0) {
-    manageCatMode = false;
-  }
+  if (category === name) category = txType === 'income' ? '급여' : '식비';
+  if (customCats[txType].length === 0) manageCatMode = false;
   renderCats();
   showToast(`'${name}' 카테고리를 삭제했습니다.`);
 }
@@ -1360,8 +1544,7 @@ function chooseType(t) {
   manageCatMode = false;
   document.getElementById('type-expense').classList.toggle('active', t === 'expense');
   document.getElementById('type-income').classList.toggle('active', t === 'income');
-  const valid = getCatsForType(t).some(c => c.name === category);
-  if (!valid) category = t === 'income' ? '급여' : '식비';
+  if (!getCatsForType(t).some(c => c.name === category)) category = t === 'income' ? '급여' : '식비';
   renderCats();
 }
 
@@ -1518,201 +1701,6 @@ async function clearData() {
 
 mountStaticIcons();
 initStorage();
-</script>
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-  import {
-    getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
-  } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-  import {
-    getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot,
-    enableIndexedDbPersistence
-  } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-
-  // ★ 여기에 Firebase 콘솔에서 복사한 본인 프로젝트 설정값을 붙여넣으세요.
-  const firebaseConfig = {
-    apiKey: "YOUR_API_KEY",
-    authDomain: "YOUR_PROJECT.firebaseapp.com",
-    projectId: "YOUR_PROJECT_ID",
-    storageBucket: "YOUR_PROJECT.appspot.com",
-    messagingSenderId: "YOUR_SENDER_ID",
-    appId: "YOUR_APP_ID"
-  };
-
-  const isConfigured = firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY";
-  let auth = null;
-  let fdb = null;
-  let currentUser = null;
-  let unsubTxs = null;
-  let unsubMemos = null;
-  let unsubCats = null;
-
-  if (isConfigured) {
-    const app = initializeApp(firebaseConfig);
-    auth = getAuth(app);
-    fdb = getFirestore(app);
-    // 오프라인에서도 Firestore 캐시가 동작하도록 설정
-    enableIndexedDbPersistence(fdb).catch(() => {});
-  }
-
-  // 기존 설정 시트(openSheet('settings'))에 클라우드 연동 UI를 자동 삽입
-  const origOpenSheet = window.openSheet;
-  window.openSheet = function(which, id = null) {
-    origOpenSheet(which, id);
-    if (which === 'settings') {
-      const sheet = document.getElementById('sheet');
-      const box = document.createElement('div');
-      box.style.cssText = 'margin-top:16px;padding-top:16px;border-top:1px solid var(--line)';
-      if (!isConfigured) {
-        box.innerHTML = `<div class="hint" style="color:var(--accent2)"><b>클라우드 동기화 미설정</b><br>index.html의 <code>firebaseConfig</code>에 본인 Firebase 프로젝트 키를 입력하면 기기 간 실시간 동기화가 활성화됩니다.</div>`;
-      } else if (currentUser) {
-        box.innerHTML = `
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-            <div><b style="font-size:14px">클라우드 동기화 연결됨</b><div class="hint" style="margin:2px 0 0">${currentUser.email}</div></div>
-            <button type="button" class="secondary" id="fbLogoutBtn">로그아웃</button>
-          </div>
-          <button type="button" class="primary" style="width:100%" id="fbPushAllBtn">현재 기기 데이터 클라우드로 업로드</button>
-        `;
-      } else {
-        box.innerHTML = `
-          <div style="font-size:14px;font-weight:700;margin-bottom:8px">클라우드 동기화 로그인</div>
-          <input id="fbEmail" class="field" type="email" placeholder="이메일 주소">
-          <input id="fbPassword" class="field" type="password" placeholder="비밀번호">
-          <button type="button" class="primary" style="width:100%" id="fbLoginBtn">로그인 및 동기화 시작</button>
-          <p class="hint" style="margin-top:8px">로그인하지 않아도 오프라인(IndexedDB)에서 그대로 사용할 수 있습니다.</p>
-        `;
-      }
-      sheet.appendChild(box);
-
-      document.getElementById('fbLoginBtn')?.addEventListener('click', async () => {
-        const email = document.getElementById('fbEmail').value.trim();
-        const pw = document.getElementById('fbPassword').value;
-        try {
-          await signInWithEmailAndPassword(auth, email, pw);
-          window.showToast?.('클라우드 동기화에 연결되었습니다.');
-          window.closeSheet?.();
-        } catch (err) {
-          window.showToast?.('로그인 실패: 이메일과 비밀번호를 확인하세요.');
-        }
-      });
-
-      document.getElementById('fbLogoutBtn')?.addEventListener('click', async () => {
-        await signOut(auth);
-        window.showToast?.('로그아웃되었습니다. (오프라인 모드 유지)');
-        window.closeSheet?.();
-      });
-
-      document.getElementById('fbPushAllBtn')?.addEventListener('click', async () => {
-        await pushAllLocalToCloud();
-        window.showToast?.('현재 기기의 모든 데이터를 클라우드로 업로드했습니다.');
-      });
-    }
-  };
-
-  async function pushAllLocalToCloud() {
-    if (!currentUser || !fdb) return;
-    const uid = currentUser.uid;
-    for (const tx of (window.data?.transactions || [])) {
-      await setDoc(doc(fdb, 'users', uid, 'transactions', String(tx.id)), tx);
-    }
-    for (const m of (window.data?.memos || [])) {
-      await setDoc(doc(fdb, 'users', uid, 'memos', String(m.id)), m);
-    }
-    if (window.customCats) {
-      await setDoc(doc(fdb, 'users', uid, 'meta', 'customCats'), window.customCats);
-    }
-  }
-
-  function startRealtimeSync(user) {
-    stopRealtimeSync();
-    const uid = user.uid;
-
-    // 1. 거래 내역 실시간 구독
-    unsubTxs = onSnapshot(collection(fdb, 'users', uid, 'transactions'), async (snap) => {
-      if (snap.empty && (window.data?.transactions?.length || 0) > 0) {
-        return; // 클라우드가 비어있을 때 기존 로컬 데이터를 덮어쓰지 않도록 보호
-      }
-      const list = [];
-      snap.forEach((d) => list.push(d.data()));
-      window.data.transactions = list;
-      window.syncLocalBackup?.();
-      window.renderAll?.();
-    });
-
-    // 2. 메모 실시간 구독
-    unsubMemos = onSnapshot(collection(fdb, 'users', uid, 'memos'), (snap) => {
-      if (snap.empty && (window.data?.memos?.length || 0) > 0) {
-        return;
-      }
-      const list = [];
-      snap.forEach((d) => list.push(d.data()));
-      window.data.memos = list;
-      window.syncLocalBackup?.();
-      window.renderMemos?.();
-    });
-
-    // 3. 커스텀 카테고리 실시간 구독
-    unsubCats = onSnapshot(doc(fdb, 'users', uid, 'meta', 'customCats'), (snap) => {
-      if (snap.exists()) {
-        const d = snap.data();
-        window.customCats.expense = Array.isArray(d.expense) ? d.expense : [];
-        window.customCats.income = Array.isArray(d.income) ? d.income : [];
-        window.saveCustomCats?.();
-        window.renderAll?.();
-      }
-    });
-  }
-
-  function stopRealtimeSync() {
-    unsubTxs?.(); unsubMemos?.(); unsubCats?.();
-    unsubTxs = unsubMemos = unsubCats = null;
-  }
-
-  if (auth) {
-    onAuthStateChanged(auth, (user) => {
-      currentUser = user;
-      const badge = document.getElementById('storageBadge');
-      if (user) {
-        if (badge) badge.textContent = '클라우드 실시간 동기화';
-        startRealtimeSync(user);
-      } else {
-        if (badge) badge.textContent = 'IndexedDB 오프라인';
-        stopRealtimeSync();
-      }
-    });
-  }
-
-  // 기존 idbPut / idbDelete / saveCustomCats 호출 시 클라우드에도 자동 반영
-  const origIdbPut = window.idbPut;
-  window.idbPut = async function(storeName, item) {
-    const res = await origIdbPut(storeName, item);
-    if (currentUser && fdb) {
-      setDoc(doc(fdb, 'users', currentUser.uid, storeName, String(item.id)), item).catch(() => {});
-    }
-    return res;
-  };
-
-  const origIdbDelete = window.idbDelete;
-  window.idbDelete = async function(storeName, id) {
-    const res = await origIdbDelete(storeName, id);
-    if (currentUser && fdb) {
-      deleteDoc(doc(fdb, 'users', currentUser.uid, storeName, String(id))).catch(() => {});
-    }
-    return res;
-  };
-
-  const origSaveCustomCats = window.saveCustomCats;
-  window.saveCustomCats = function() {
-    origSaveCustomCats();
-    if (currentUser && fdb) {
-      setDoc(doc(fdb, 'users', currentUser.uid, 'meta', 'customCats'), window.customCats).catch(() => {});
-    }
-  };
-
-  // PWA Service Worker 등록
-  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
-  }
 </script>
 </body>
 </html>
