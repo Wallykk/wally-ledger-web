@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#111217">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Wally_ledger v2 Web</title>
 <style>
 :root{
@@ -251,7 +254,17 @@ main{padding:6px 18px 24px}
 .donut-wrap{display:flex;align-items:center;gap:20px}
 .donut{width:142px;height:142px;border-radius:50%;background:conic-gradient(#454958 0 100%);position:relative;flex-shrink:0}
 .donut:after{content:"";position:absolute;inset:25px;background:var(--panel);border-radius:50%}
-.legend{flex:1}
+.legend{flex:1;min-width:0}
+.legend div{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0;font-size:13px}
+.legend .leg-label{display:flex;align-items:center;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.legend .leg-val{display:flex;align-items:center;gap:8px;white-space:nowrap;flex-shrink:0}
+.legend .leg-amt{color:var(--muted);font-size:12px;font-weight:500}
+.legend .leg-pct{color:var(--text);font-weight:700;min-width:34px;text-align:right}
+.swatch{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;flex-shrink:0}
+@media(max-width:440px){
+  .donut-wrap{flex-direction:column;align-items:stretch}
+  .donut{margin:0 auto}
+}
 .legend div{display:flex;justify-content:space-between;margin:10px 0;font-size:13px}
 .swatch{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px}
 
@@ -441,7 +454,7 @@ textarea.field{min-height:110px;resize:vertical}
 @media(min-width:600px){
   .overlay{align-items:center;padding:20px}
   .sheet{
-    border-radius:26px;
+    border-radius:24px;
     border:1px solid rgba(255,255,255,.08);
     padding:24px;
     box-shadow:0 24px 60px rgba(0,0,0,.55);
@@ -454,7 +467,7 @@ textarea.field{min-height:110px;resize:vertical}
     max-width:none;
     width:100%;
     padding-bottom:0;
-    padding-left:248px;
+    padding-left:240px;
     min-height:100dvh;
   }
   header,.bottomnav,.fab{display:none !important}
@@ -464,7 +477,7 @@ textarea.field{min-height:110px;resize:vertical}
     flex-direction:column;
     position:fixed;
     left:0;top:0;bottom:0;
-    width:248px;
+    width:240px;
     background:#161822;
     border-right:1px solid var(--line);
     padding:24px 16px;
@@ -527,7 +540,7 @@ textarea.field{min-height:110px;resize:vertical}
   }
 
   main{
-    max-width:1120px;
+    max-width:1320px;
     margin:0 auto;
     padding:32px 36px 48px;
   }
@@ -574,7 +587,7 @@ textarea.field{min-height:110px;resize:vertical}
   #memoList .memo{margin-bottom:0}
 
   /* Toast positioned right of sidebar */
-  .toast{bottom:28px;left:calc(248px + (100vw - 248px)/2)}
+  .toast{bottom:28px;left:calc(240px + (100vw - 240px)/2)}
 }
 </style>
 </head>
@@ -1262,7 +1275,7 @@ function renderStats() {
     ? `conic-gradient(${stops})`
     : 'conic-gradient(#454958 0 100%)';
   document.getElementById('statsLegend').innerHTML = groups.length
-    ? groups.map((g, i) => `<div><span><i class="swatch" style="background:${colors[i % colors.length]}"></i>${escapeHtml(g.name)}</span><b>${Math.round(g.value / total * 100)}%</b></div>`).join('')
+    ? groups.map((g, i) => `<div><span class="leg-label"><i class="swatch" style="background:${colors[i % colors.length]}"></i>${escapeHtml(g.name)}</span><span class="leg-val"><span class="leg-amt">${money(g.value)}</span><b class="leg-pct">${Math.round(g.value / total * 100)}%</b></span></div>`).join('')
     : '<span class="muted">지출 데이터 없음</span>';
 }
 
