@@ -1010,6 +1010,7 @@ const CUSTOM_ICON_CHOICES = [
 
 const CUSTOM_CATS_KEY = 'wally-ledger-v2-custom-cats';
 let customCats = { expense: [], income: [] };
+window.customCats = customCats;
 
 function loadCustomCats() {
   try {
@@ -1020,9 +1021,11 @@ function loadCustomCats() {
         expense: Array.isArray(parsed.expense) ? parsed.expense : [],
         income: Array.isArray(parsed.income) ? parsed.income : []
       };
+      window.customCats = customCats;
     }
   } catch {
     customCats = { expense: [], income: [] };
+    window.customCats = customCats;
   }
 }
 
@@ -1054,6 +1057,7 @@ const DB_VERSION = 1;
 const LEGACY_KEY = 'wally-ledger-v2-prototype';
 let db = null;
 let data = { transactions: [], memos: [] };
+window.data = data;
 
 const today = new Date();
 let cursor = new Date(today.getFullYear(), today.getMonth(), 1);
@@ -1178,6 +1182,7 @@ async function initStorage() {
       } catch {}
     }
     data = { transactions: txs, memos };
+    window.data = data;
     document.getElementById('storageBadge').textContent = 'IndexedDB 오프라인';
   } else {
     try {
@@ -1186,6 +1191,7 @@ async function initStorage() {
         transactions: (parsed.transactions || []).map((t, i) => ({ ...t, id: t.id || (Date.now() + i) })),
         memos: (parsed.memos || []).map((m, i) => ({ ...m, id: m.id || (Date.now() + 10000 + i) }))
       };
+      window.data = data;
     } catch {}
     document.getElementById('storageBadge').textContent = 'localStorage 오프라인';
   }
@@ -1944,7 +1950,8 @@ initStorage();
   } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
   // ★ 여기에 Firebase 콘솔에서 복사한 본인 프로젝트 설정값을 붙여넣으세요.
-  const firebaseConfig = {
+  const FB_CFG_KEY = 'wally-ledger-v2-firebase-config';
+  const defaultFirebaseConfig = {
     apiKey: "YOUR_API_KEY",
     authDomain: "YOUR_PROJECT.firebaseapp.com",
     projectId: "YOUR_PROJECT_ID",
@@ -1953,6 +1960,18 @@ initStorage();
     appId: "YOUR_APP_ID"
   };
 
+  function loadFirebaseConfig() {
+    try {
+      const saved = localStorage.getItem(FB_CFG_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && parsed.apiKey && parsed.projectId) return parsed;
+      }
+    } catch {}
+    return defaultFirebaseConfig;
+  }
+
+  const firebaseConfig = loadFirebaseConfig();
   const isConfigured = firebaseConfig.apiKey && firebaseConfig.apiKey !== "YOUR_API_KEY";
   let auth = null;
   let fdb = null;
@@ -1962,10 +1981,14 @@ initStorage();
   let unsubCats = null;
 
   if (isConfigured) {
-    const app = initializeApp(firebaseConfig);
-    auth = getAuth(app);
-    fdb = getFirestore(app);
-    enableIndexedDbPersistence(fdb).catch(() => {});
+    try {
+      const app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      fdb = getFirestore(app);
+      enableIndexedDbPersistence(fdb).catch(() => {});
+    } catch (e) {
+      console.error('Firebase init error:', e);
+    }
   }
 
   // 기존 설정 시트(openSheet('settings'))에 클라우드 연동 UI를 자동 삽입
@@ -1976,26 +1999,52 @@ initStorage();
       const sheet = document.getElementById('sheet');
       const box = document.createElement('div');
       box.style.cssText = 'margin-top:16px;padding-top:16px;border-top:1px solid var(--line)';
-      if (!isConfigured) {
-        box.innerHTML = `<div class="hint" style="color:var(--accent2)"><b>클라우드 동기화 미설정</b><br>index.html의 <code>firebaseConfig</code>에 본인 Firebase 프로젝트 키를 입력하면 기기 간 실시간 동기화가 활성화됩니다.</div>`;
+      if (!isConfigured || !auth) {
+        box.innerHTML = `
+          <div style="font-size:14px;font-weight:700;margin-bottom:6px;color:var(--accent2)">클라우드 동기화 설정 (Firebase)</div>
+          <p class="hint" style="margin:0 0 8px">Firebase 콘솔의 <code>firebaseConfig</code> JSON 객체를 아래에 붙여넣고 저장하면 클라우드 동기화가 활성화됩니다.</p>
+          <textarea id="fbConfigInput" class="field" style="min-height:92px;font-size:12px" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea>
+          <button type="button" class="primary" style="width:100%" id="fbSaveConfigBtn">설정 저장 및 새로고침</button>
+        `;
       } else if (currentUser) {
         box.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
             <div><b style="font-size:14px">클라우드 동기화 연결됨</b><div class="hint" style="margin:2px 0 0">${currentUser.email}</div></div>
             <button type="button" class="secondary" id="fbLogoutBtn">로그아웃</button>
           </div>
-          <button type="button" class="primary" style="width:100%" id="fbPushAllBtn">현재 기기 데이터 클라우드로 업로드</button>
+          <button type="button" class="primary" style="width:100%;margin-bottom:8px" id="fbPushAllBtn">현재 기기 데이터 클라우드로 업로드</button>
+          <button type="button" class="secondary" style="width:100%;justify-content:center" id="fbResetConfigBtn">Firebase 설정 초기화</button>
         `;
       } else {
         box.innerHTML = `
           <div style="font-size:14px;font-weight:700;margin-bottom:8px">클라우드 동기화 로그인</div>
           <input id="fbEmail" class="field" type="email" placeholder="이메일 주소">
           <input id="fbPassword" class="field" type="password" placeholder="비밀번호">
-          <button type="button" class="primary" style="width:100%" id="fbLoginBtn">로그인 및 동기화 시작</button>
+          <button type="button" class="primary" style="width:100%;margin-bottom:8px" id="fbLoginBtn">로그인 및 동기화 시작</button>
+          <button type="button" class="secondary" style="width:100%;justify-content:center" id="fbResetConfigBtn">Firebase 설정 변경/초기화</button>
           <p class="hint" style="margin-top:8px">로그인하지 않아도 오프라인(IndexedDB)에서 그대로 사용할 수 있습니다.</p>
         `;
       }
       sheet.appendChild(box);
+
+      document.getElementById('fbSaveConfigBtn')?.addEventListener('click', () => {
+        const raw = document.getElementById('fbConfigInput').value.trim();
+        try {
+          const parsed = JSON.parse(raw);
+          if (!parsed.apiKey || !parsed.projectId) throw new Error();
+          localStorage.setItem(FB_CFG_KEY, JSON.stringify(parsed));
+          window.showToast?.('Firebase 설정을 저장했습니다. 다시 불러옵니다...');
+          setTimeout(() => location.reload(), 600);
+        } catch {
+          window.showToast?.('올바른 JSON 형식의 firebaseConfig를 입력해 주세요.');
+        }
+      });
+
+      document.getElementById('fbResetConfigBtn')?.addEventListener('click', () => {
+        localStorage.removeItem(FB_CFG_KEY);
+        window.showToast?.('Firebase 설정을 초기화했습니다.');
+        setTimeout(() => location.reload(), 500);
+      });
 
       document.getElementById('fbLoginBtn')?.addEventListener('click', async () => {
         const email = document.getElementById('fbEmail').value.trim();
